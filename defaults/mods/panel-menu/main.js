@@ -1,6 +1,7 @@
 // The panel menu: Home, then one row for each panel the layout offers. Opened
-// as a popup by the sidebar footer (and by the tabs bar in bar layouts); the
-// panels themselves live in the sidebar's "panel-body" stack ("panel" holds it).
+// as a popup by the sidebar footer, the panel sidebar's header (and the tabs
+// bar in bar layouts); the panels themselves live in "panel-body", and
+// "panel" is the second sidebar that holds it.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -49,7 +50,7 @@ export default class PanelMenu extends View {
   choose(it) {
     closeOverlay(props()?.overlay);
     if (!it) return;
-    // Home, or the panel already open: the sidebar goes back to the tabs.
+    // Home, or the panel already open: the panel's sidebar closes again.
     if (it.id === "home" || it.on) run("layout.hide", { id: "panel" });
     else {
       run("layout.select", { stack: "panel-body", child: it.id });

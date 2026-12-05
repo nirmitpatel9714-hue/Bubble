@@ -179,6 +179,24 @@ fn fixture(populated: bool, props: Value, update: Value) -> BTreeMap<String, Val
     values
 }
 
+/// A layout node by id, wherever it sits: a test writes a shape, not an index.
+fn node_at<'a>(values: &'a mut BTreeMap<String, Value>, id: &str) -> &'a mut Value {
+    fn path(node: &Value, id: &str, at: String) -> Option<String> {
+        if node["id"] == json!(id) {
+            return Some(at);
+        }
+        for (i, child) in node.get("children")?.as_array()?.iter().enumerate() {
+            if let Some(found) = path(child, id, format!("{at}/children/{i}")) {
+                return Some(found);
+            }
+        }
+        None
+    }
+    let at = path(values.get("layout").unwrap(), id, String::new())
+        .unwrap_or_else(|| panic!("no {id} node in the layout"));
+    values.get_mut("layout").unwrap().pointer_mut(&at).unwrap()
+}
+
 fn module(values: BTreeMap<String, Value>, calls: Rc<RefCell<Calls>>) -> HostModule {
     let mut module = HostModule::new("bubble");
     for (name, value) in values {
@@ -1305,14 +1323,32 @@ fn the_sidebar_top_row_holds_the_window_buttons(cx: &mut TestAppContext) {
     }
     // The top bar holds them: the sidebar must not add a second set.
     let mut bar = wide();
-    bar.get_mut("layout").unwrap()["children"][1]["children"][0]["hidden"] = json!(false);
+    node_at(&mut bar, "top-bar")["hidden"] = json!(false);
     let tree = describe_with_values(cx, &staged, "mods/workspace-chrome", bar, None).unwrap();
     assert!(!tree.contains("mods/tabs/win-"), "the top bar holds them: {tree}");
     // A rail is too narrow for them.
     let mut rail = wide();
-    rail.get_mut("layout").unwrap()["children"][0]["size"]["px"] = json!(44);
+    node_at(&mut rail, "sidebar")["size"]["px"] = json!(44);
     let tree = describe_with_values(cx, &staged, "mods/workspace-chrome", rail, None).unwrap();
     assert!(!tree.contains("mods/tabs/win-"), "no room on a rail: {tree}");
+}
+
+/// The panel has a sidebar of its own, and its header says which panel that is
+/// and holds the way back Home, instead of the panel covering the spaces and
+/// tab list.
+#[gpui::test]
+fn the_second_sidebar_says_which_panel_it_holds(cx: &mut TestAppContext) {
+    cx.update(gpui_shell::init);
+    let staged = Staged::new();
+    let mut values = fixture(false, json!({"panel": true}), updates("current", "current"));
+    // Opened on git: the header follows the stack's active child.
+    node_at(&mut values, "panel-body")["active"] = json!("git");
+    node_at(&mut values, "panel").as_object_mut().unwrap().remove("hidden");
+    let tree = describe_with_values(cx, &staged, "mods/workspace-chrome", values, None).unwrap();
+    assert!(tree.contains("Git"), "the open panel's name: {tree}");
+    assert!(tree.contains("git-branch.svg"), "its icon: {tree}");
+    assert!(tree.contains("panel-switch"), "a way to switch panels: {tree}");
+    assert!(tree.contains("panel-close"), "a way back home: {tree}");
 }
 
 /// The status bar keeps the window buttons reachable while the sidebar is a
@@ -1325,7 +1361,7 @@ fn the_status_bar_keeps_the_window_buttons_while_the_sidebar_is_a_rail(cx: &mut 
     assert!(!tree.contains("mods/tabs/win-"), "the sidebar's top row holds them: {tree}");
     for (px, hidden) in [(44.0, false), (300.0, true)] {
         let mut values = fixture(true, props(), updates("current", "current"));
-        let sidebar = &mut values.get_mut("layout").unwrap()["children"][0];
+        let sidebar = node_at(&mut values, "sidebar");
         sidebar["size"]["px"] = json!(px);
         sidebar["hidden"] = json!(hidden);
         let tree = describe_with_values(cx, &staged, "mods/workspace-status", values, None).unwrap();
@@ -1344,7 +1380,7 @@ fn turning_the_top_bar_off_hides_it_again(cx: &mut TestAppContext) {
     calls.borrow_mut().shared.insert("workspace.top_bar".into(), json!(false));
     let mut values = fixture(false, props(), updates("current", "current"));
     // Shown once: `layout.show` made hidden false, and the layout leaves that out.
-    values.get_mut("layout").unwrap()["children"][1]["children"][0].as_object_mut().unwrap().remove("hidden");
+    node_at(&mut values, "top-bar").as_object_mut().unwrap().remove("hidden");
     let policy = Policy::new().with_host_module(module(values, calls.clone())).unwrap();
     // No wrapper: workspace-chrome has no init to extend.
     let root = staged.0.join("mods/workspace-chrome");

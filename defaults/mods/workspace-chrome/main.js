@@ -2,8 +2,10 @@ import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, run, props, window, shared, setShared, updates, layout, openOverlay } from "bubble";
 
-// The panels of the sidebar's "panel-body" stack, as names for the footer row.
+// The panels of the "panel-body" stack, as names and icons for the footer row
+// and the panel sidebar's header.
 const PANELS = { files: "Files", changes: "Changes", agents: "Agents", git: "Git", diagnostics: "Problems", preview: "Preview", ai: "AI" };
+const PANEL_ICONS = { files: "mods/files/file.svg", changes: "mods/changes/changes.svg", agents: "mods/workspace-chrome/agents.svg", git: "mods/workspace-chrome/git-branch.svg", diagnostics: "mods/workspace-chrome/circle-check.svg", preview: "mods/workspace-chrome/monitor.svg", ai: "mods/workspace-chrome/layers.svg" };
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -64,6 +66,18 @@ export default class WorkspaceChrome extends View {
   render() {
     const t = theme();
     const collapsed = narrow();
+    // The panel's own sidebar: which panel it holds, a way to switch without
+    // going back to the footer, and the way Home (which closes it).
+    if (props()?.panel) {
+      const open = find(layout(), "panel-body")?.active ?? null;
+      return h_flex().size_full().bg(t.chrome).pl(12).pr(6).gap(2).items_center().text_size(13)
+        .when(Boolean(open), el => el.child(h_flex().flex_1().min_w(0).gap(8).items_center()
+          .child(svg(PANEL_ICONS[open] ?? "mods/workspace-chrome/panel-right.svg").size(14).flex_none().text_color(t.accent))
+          .child(div().flex_1().min_w(0).truncate().font_semibold().text_color(t.foreground).child(PANELS[open] ?? "Panel"))))
+        .when(!open, el => el.child(div().flex_1().min_w(0).font_semibold().child("Panel")))
+        .child(this.button("panel-switch", svg("mods/workspace-chrome/chevron-down.svg").size(11), () => openOverlay({ mod: "panel-menu", kind: "popup", width: 236 })))
+        .child(this.button("panel-close", svg("mods/workspace-chrome/x.svg").size(12), () => run("layout.hide", { id: "panel" })));
+    }
     if (props()?.footer) {
       const panel = find(layout(), "panel"), body = find(layout(), "panel-body");
       const open = panel && !panel.hidden ? body?.active ?? null : null;

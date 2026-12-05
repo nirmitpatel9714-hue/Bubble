@@ -109,16 +109,6 @@ export default class Tabs extends View {
     localStorage.setItem("panels", JSON.stringify(this.panels));
   }
 
-  // The open panel is remembered per space, and it covers the whole sidebar:
-  // the spaces and tab list step aside while one is open, and come back when
-  // it closes.
-  syncPanelState(space, panel, body, enabled) {
-    this.syncPanel(space, panel, body, enabled);
-    const lists = find(layout(), "sidebar-lists");
-    if (panel && lists && Boolean(lists.hidden) !== !panel.hidden) {
-      run(panel.hidden ? "layout.show" : "layout.hide", { id: "sidebar-lists" });
-    }
-  }
 
   render() {
     return props()?.list ? this.sidebarTabs() : this.bar();
@@ -131,7 +121,8 @@ export default class Tabs extends View {
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];
     const root = layout();
-    this.syncPanelState(space, find(root, "panel"), find(root, "panel-body"), shared("workspace.panels") ?? ["files", "changes"]);
+    // A panel has a sidebar of its own now, so the spaces and tab list stay put.
+    this.syncPanel(space, find(root, "panel"), find(root, "panel-body"), shared("workspace.panels") ?? ["files", "changes"]);
     const active = shown.findIndex(tab => tab.active);
     if (active !== this.listAt) {
       this.listAt = active;
@@ -237,7 +228,7 @@ export default class Tabs extends View {
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = shared("workspace.panels") ?? ["files", "changes"];
-    this.syncPanelState(space, panel, body, enabled);
+    this.syncPanel(space, panel, body, enabled);
     // One menu for Home and the panels, so the bar stays short: it shows the
     // open panel's icon and name, or "Panels" when none is open.
     const panelMenu = () => {

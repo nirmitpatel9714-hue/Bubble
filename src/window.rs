@@ -8387,10 +8387,19 @@ export default class Probe extends View { render() { return div().child("probe")
     fn shipped_layouts_parse_and_show_what_they_promise() {
         let main = super::default_layout("main");
         assert!(main.find("main").is_some() && main.find("sidebar").is_some());
-        // One sidebar: the panel takes it over from the spaces and tab list.
+        // Two sidebars: Home keeps the spaces and tab list whatever a panel does,
+        // and the panel has a column of its own that closes back to Home.
         let sidebar = main.find("sidebar").unwrap();
-        assert!(sidebar.find("panel").is_some() && sidebar.find("sidebar-lists").is_some());
-        assert!(main.find("panel").unwrap().hidden, "the panel starts closed");
+        assert!(sidebar.find("sidebar-lists").is_some(), "Home holds the lists");
+        assert!(sidebar.find("panel").is_none(), "the panel is not inside Home");
+        let panel = main.find("panel").unwrap();
+        assert!(panel.hidden, "the panel starts closed");
+        assert!(
+            panel.find("panel-header").is_some() && panel.find("panel-body").is_some(),
+            "the panel sidebar is a header over its stack"
+        );
+        let ids: Vec<_> = main.children().iter().map(|n| n.id.as_str()).collect();
+        assert_eq!(ids, ["sidebar", "panel", "work"], "home, the panel's sidebar, work");
         assert!(main.find("top-bar").is_some_and(|n| n.hidden), "the main layout's top bar starts off");
         assert!(main.walk().iter().any(|n| matches!(n.content(), Some(super::Content::Context { .. }))));
         let terminals = super::default_layout("terminals");

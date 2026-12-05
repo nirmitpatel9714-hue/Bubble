@@ -177,11 +177,13 @@ through them, `layout.switch {name}` picks one; `shared("layout")` is the
 shown one's name. Bubble ships `main` ("Bubble": spaces by machine and the
 shown space's tabs as a list on the left, `workspace-chrome` and `tabs`;
 tabs in a list with a + menu that starts a terminal or any installed agent,
-`new-menu`; panes as cards with a header; a panel covers that same sidebar,
-spaces and tab list included, while it is open: Agents, Files, Changes, Git,
-Problems, Preview and AI, `agents` and `files` and the rest, one at a time,
-opened from Panels at the bottom of the sidebar (Home brings the tabs back) and
-remembered per space (which ones: shared `"workspace.panels"`, set by the welcome);
+`new-menu`; panes as cards with a header; a second sidebar to the right,
+`panel`, that holds the open panel under a header of its own (`panel-header`, the
+same `workspace-chrome`: the panel's name, a menu to switch and a close button):
+Agents, Files, Changes, Git, Problems, Preview and AI, `agents` and `files` and
+the rest, one at a time, opened from Panels at the bottom of the first sidebar
+(Home, or the header's ×, closes it) and remembered per space (which ones: shared
+`"workspace.panels"`, set by the welcome; the spaces and tab list stay where they are);
 a status bar, `workspace-status`; a top bar, `top-bar`, off until Settings →
 Tabs → Top bar shows it), and as examples `terminals`
 ("Terminals": tabs in the title bar, panes as cards, a space picker) and `win98`

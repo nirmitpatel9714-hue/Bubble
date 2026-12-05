@@ -77,73 +77,6 @@
           ]
         },
         {
-          "id": "panel",
-          "type": "column",
-          "hidden": true,
-          "size": {
-            "weight": 1
-          },
-          "min": 120,
-          "children": [
-            {
-              "id": "panel-body",
-              "type": "stack",
-              "active": "files",
-              "children": [
-                {
-                  "id": "files",
-                  "type": "block",
-                  "content": {
-                    "mod": "files"
-                  }
-                },
-                {
-                  "id": "changes",
-                  "type": "block",
-                  "content": {
-                    "mod": "changes"
-                  }
-                },
-                {
-                  "id": "agents",
-                  "type": "block",
-                  "content": {
-                    "mod": "agents"
-                  }
-                },
-                {
-                  "id": "git",
-                  "type": "block",
-                  "content": {
-                    "mod": "git"
-                  }
-                },
-                {
-                  "id": "diagnostics",
-                  "type": "block",
-                  "content": {
-                    "mod": "diagnostics"
-                  }
-                },
-                {
-                  "id": "preview",
-                  "type": "block",
-                  "content": {
-                    "mod": "preview"
-                  }
-                },
-                {
-                  "id": "ai",
-                  "type": "block",
-                  "content": {
-                    "mod": "ai"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "id": "sidebar-footer",
           "type": "block",
           "size": {
@@ -155,6 +88,89 @@
               "footer": true
             }
           }
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "type": "column",
+      "hidden": true,
+      "size": {
+        "px": 300
+      },
+      "min": 180,
+      "max": 620,
+      "background": "chrome",
+      "children": [
+        {
+          "id": "panel-header",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "workspace-chrome",
+            "props": {
+              "panel": true
+            }
+          }
+        },
+        {
+          "id": "panel-body",
+          "type": "stack",
+          "active": "files",
+          "children": [
+            {
+              "id": "files",
+              "type": "block",
+              "content": {
+                "mod": "files"
+              }
+            },
+            {
+              "id": "changes",
+              "type": "block",
+              "content": {
+                "mod": "changes"
+              }
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "content": {
+                "mod": "agents"
+              }
+            },
+            {
+              "id": "git",
+              "type": "block",
+              "content": {
+                "mod": "git"
+              }
+            },
+            {
+              "id": "diagnostics",
+              "type": "block",
+              "content": {
+                "mod": "diagnostics"
+              }
+            },
+            {
+              "id": "preview",
+              "type": "block",
+              "content": {
+                "mod": "preview"
+              }
+            },
+            {
+              "id": "ai",
+              "type": "block",
+              "content": {
+                "mod": "ai"
+              }
+            }
+          ]
         }
       ]
     },

@@ -39,7 +39,7 @@ The pack is installed by the shipped defaults in this repository:
 | Bubble settings | `defaults/mods/bubble-settings` |
 | Terminal link routing | `defaults/mods/open-link` |
 | Explorer additions | `defaults/mods/files` |
-| Panel menu | `defaults/mods/panel-menu`, opened from `defaults/mods/workspace-chrome` (sidebar footer) and `defaults/mods/tabs` (bar layouts) |
+| Panel menu | `defaults/mods/panel-menu`, opened from `defaults/mods/workspace-chrome` (sidebar footer and panel header) and `defaults/mods/tabs` (bar layouts) |
 | Launcher rows | `defaults/mods/new-menu` |
 | Welcome panel picker | `defaults/frame/welcome` |
 | Layout blocks and link order | `defaults/layouts/main.json` |
@@ -84,7 +84,7 @@ Status words:
 | Tiled/scrolling columns (niri style) | Ported | `tiled_tabs: true` (Settings → Tabs) draws every open tab of the space as a scrolling column; click one to show it. |
 | Drag a tab onto another to split | Gap | Herdr supports pane splits but not tab-to-split drag. |
 | Tab drag to reorder | Ported by Herdr | Drag in the tab bar. |
-| Per-space side-panel memory | Ported | `defaults/mods/tabs` stores the open panel per space; an open panel covers the sidebar, and Home in the panel menu brings the tabs back. |
+| Per-space side-panel memory | Ported | `defaults/mods/tabs` stores the open panel per space; an open panel shows in a second sidebar beside the spaces and tab list, and Home in the panel menu (or the × in its header) closes it. |
 | Restored window and tab state | Ported by Herdr | herdr-core restores spaces/tabs where possible. |
 | Sidebar toggle | Ported by Herdr | `layout.toggle:sidebar`, `ctrl-shift-b`. |
 | Status bar | Ported by Herdr | `workspace-status`. |
