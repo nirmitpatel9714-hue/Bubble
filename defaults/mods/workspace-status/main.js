@@ -1,6 +1,10 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, theme, run, window, keys, layout } from "bubble";
+import { spaces, agents, theme, run, window, keys, layout, openOverlay } from "bubble";
+
+// The panels of the layout's "panel-body" stack: the open one's name and icon.
+const PANELS = { files: "Files", changes: "Changes", agents: "Agents", git: "Git", diagnostics: "Problems", preview: "Preview", ai: "AI" };
+const PANEL_ICONS = { files: "mods/files/file.svg", changes: "mods/changes/changes.svg", agents: "mods/workspace-chrome/agents.svg", git: "mods/workspace-chrome/git-branch.svg", diagnostics: "mods/workspace-chrome/circle-check.svg", preview: "mods/workspace-chrome/monitor.svg", ai: "mods/workspace-chrome/layers.svg" };
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -43,6 +47,19 @@ export default class WorkspaceStatus extends View {
       .child(button("close-window", "win-close", () => run("window.close")));
   }
 
+  // The panels' menu, at the window's right end: the open panel's icon and name,
+  // or Panels. The panel itself lives in the "panel" sidebar on the right.
+  picker(t) {
+    const panel = find(layout(), "panel"), body = find(layout(), "panel-body");
+    const open = panel && !panel.hidden ? body?.active ?? null : null;
+    return h_flex().id("panel-picker").h(20).pl(6).pr(5).gap(5).flex_none().items_center().rounded(5)
+      .text_color(open ? t.foreground : t.dim).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
+      .on_click(() => openOverlay({ mod: "panel-menu", kind: "popup", width: 236 }))
+      .child(svg(open ? PANEL_ICONS[open] : "mods/workspace-chrome/panel-right.svg").size(13).text_color(open ? t.accent : t.muted))
+      .child(open ? PANELS[open] : "Panels")
+      .child(svg("mods/workspace-chrome/chevron-down.svg").size(10).text_color(t.dim));
+  }
+
   render() {
     const t = theme();
     const controls = this.controls(t);
@@ -56,7 +73,9 @@ export default class WorkspaceStatus extends View {
       .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} ${list.length === 1 ? "agent" : "agents"}`)
         .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} ${needs === 1 ? "needs" : "need"} you`))))
       .child(div().flex_1())
-      .child(div().id("palette").text_color(t.dim).on_click(() => run("app.palette")).child(this.hint(t)))
+      .child(h_flex().gap(14).items_center()
+        .child(div().id("palette").text_color(t.dim).on_click(() => run("app.palette")).child(this.hint(t)))
+        .child(this.picker(t)))
       .when(Boolean(controls), el => el.child(controls));
   }
 }

@@ -236,7 +236,7 @@ export default class Tabs extends View {
       const current = PANELS.find(p => p.id === open);
       return h_flex().id("panel-menu").h(26).pl(8).pr(6).gap(5).flex_none().items_center().rounded(6)
         .text_size(12).bg(open ? t.selected : t.chrome).text_color(open ? t.foreground : t.muted)
-        .hover(s => s.bg(t.hover)).tooltip("Home, Files, Git, Agents and the other panels")
+        .hover(s => s.bg(t.hover)).tooltip("Files, Git, Agents and the other panels")
         .on_mouse_down("left", stop)
         .on_click(() => openOverlay({ mod: "panel-menu", kind: "popup", width: 236 }))
         .child(svg(current?.icon ?? "mods/workspace-chrome/panel-right.svg").size(14))

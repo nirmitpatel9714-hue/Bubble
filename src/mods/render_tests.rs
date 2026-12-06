@@ -611,15 +611,17 @@ fn tabs_draw_in_the_sidebar_or_the_top_bar(cx: &mut TestAppContext) {
     assert!(!bar.contains("tab-tab1"), "{bar}");
 }
 
-/// The panel menu lists Home and the panels, marking the one that is open.
+/// The panel menu lists the panels and Hide, and no Home: Home is the first
+/// sidebar, always there.
 #[gpui::test]
-fn the_panel_menu_lists_home_and_the_panels(cx: &mut TestAppContext) {
+fn the_panel_menu_lists_the_panels_and_hide(cx: &mut TestAppContext) {
     cx.update(gpui_shell::init);
     let staged = Staged::new();
     let tree = describe(cx, &staged, "mods/panel-menu", true, props(), updates("current", "current"), None).unwrap();
-    for id in ["pm-home", "pm-files", "pm-changes", "pm-agents"] {
+    for id in ["pm-files", "pm-changes", "pm-agents", "pm-hide"] {
         assert!(tree.contains(id), "{id} missing: {tree}");
     }
+    assert!(!tree.contains("pm-home"), "Home is not a menu option: {tree}");
 }
 
 #[gpui::test]
@@ -1283,14 +1285,17 @@ fn picker_scrolls_the_selection_into_view(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-/// The sidebar footer opens the panel menu, above Settings.
-fn the_sidebar_footer_opens_the_panel_menu_above_settings(cx: &mut TestAppContext) {
+/// The panels' menu is on the status bar's right end, not in the sidebar footer.
+fn the_status_bar_holds_the_panel_menu(cx: &mut TestAppContext) {
     cx.update(gpui_shell::init);
     let staged = Staged::new();
-    let values = fixture(true, json!({ "footer": true }), updates("current", "current"));
-    let tree = describe_with_values(cx, &staged, "mods/workspace-chrome", values, None).unwrap();
+    let tree = describe_with_values(cx, &staged, "mods/workspace-status", fixture(true, props(), updates("current", "current")), None).unwrap();
     let at = |label: &str| tree.find(label).unwrap_or_else(|| panic!("{label} missing: {tree}"));
-    assert!(at("panel-picker") < at("settings"), "the panel menu comes first: {tree}");
+    assert!(at("panel-picker") > at("palette"), "the panels' menu sits past the commands hint: {tree}");
+    assert!(tree.contains("Panels"), "{tree}");
+    let footer = describe_with_values(cx, &staged, "mods/workspace-chrome", fixture(true, json!({ "footer": true }), updates("current", "current")), None).unwrap();
+    assert!(!footer.contains("panel-picker"), "the footer keeps Settings and machines: {footer}");
+    assert!(footer.contains("settings"), "{footer}");
 }
 
 #[gpui::test]

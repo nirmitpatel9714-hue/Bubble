@@ -181,8 +181,8 @@ tabs in a list with a + menu that starts a terminal or any installed agent,
 `panel`, that holds the open panel under a header of its own (`panel-header`, the
 same `workspace-chrome`: the panel's name, a menu to switch and a close button):
 Agents, Files, Changes, Git, Problems, Preview and AI, `agents` and `files` and
-the rest, one at a time, opened from Panels at the bottom of the first sidebar
-(Home, or the header's ×, closes it) and remembered per space (which ones: shared
+the rest, one at a time, opened from Panels at the right end of the status bar
+(Hide at the bottom of that list, or the header's ×, closes it) and remembered per space (which ones: shared
 `"workspace.panels"`, set by the welcome; the spaces and tab list stay where they are);
 a status bar, `workspace-status`; a top bar, `top-bar`, off until Settings →
 Tabs → Top bar shows it), and as examples `terminals`

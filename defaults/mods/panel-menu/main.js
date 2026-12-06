@@ -1,7 +1,8 @@
-// The panel menu: Home, then one row for each panel the layout offers. Opened
-// as a popup by the sidebar footer, the panel sidebar's header (and the tabs
-// bar in bar layouts); the panels themselves live in "panel-body", and
-// "panel" is the second sidebar that holds it.
+// The panel menu: one row for each panel the layout offers, then Hide, which
+// closes the panel's sidebar. Opened as a popup by the status bar, the
+// panel sidebar's header (and the tabs bar in bar layouts); the panels
+// themselves live in "panel-body", and "panel" is the sidebar on the right
+// that holds it.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -35,28 +36,27 @@ export default class PanelMenu extends View {
     this.handle.focus();
   }
 
-  // Home first, then the panels: the open one is marked, the rest open it.
+  // The panels, the open one marked, then Hide to close the sidebar.
   items() {
     const root = layout();
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = shared("workspace.panels") ?? ["files", "changes"];
     const open = panel && !panel.hidden ? body?.active ?? null : null;
     return [
-      { id: "home", title: "Home", icon: "mods/workspace-chrome/home.svg", on: !panel || panel.hidden },
       ...PANELS.filter((p) => p.always || enabled.includes(p.id)).map((p) => ({ ...p, on: open === p.id })),
+      { id: "hide", title: "Hide", icon: "mods/workspace-chrome/x.svg" },
     ];
   }
 
   choose(it) {
     closeOverlay(props()?.overlay);
     if (!it) return;
-    // Home, or the panel already open: the panel's sidebar closes again.
-    if (it.id === "home" || it.on) run("layout.hide", { id: "panel" });
+    // Hide closes the panel's sidebar; a panel opens or switches to it.
+    if (it.id === "hide") run("layout.hide", { id: "panel" });
     else {
       run("layout.select", { stack: "panel-body", child: it.id });
       run("layout.show", { id: "panel" });
     }
-    run("layout.show", { id: "sidebar" });
   }
 
   render(cx) {
@@ -81,7 +81,7 @@ export default class PanelMenu extends View {
       .children(
         list.map((it, i) =>
           v_flex()
-            .when(i === 1, (el) => el.child(div().mx(7).my(4).h(1).bg(t.border)))
+            .when(it.id === "hide", (el) => el.child(div().mx(7).my(4).h(1).bg(t.border)))
             .child(
               h_flex()
                 .id(`pm-${it.id}`)

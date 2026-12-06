@@ -79,16 +79,6 @@ export default class WorkspaceChrome extends View {
         .child(this.button("panel-close", svg("mods/workspace-chrome/x.svg").size(12), () => run("layout.hide", { id: "panel" })));
     }
     if (props()?.footer) {
-      const panel = find(layout(), "panel"), body = find(layout(), "panel-body");
-      const open = panel && !panel.hidden ? body?.active ?? null : null;
-      // The panels' menu: it sits above Settings, where the top bar used to be.
-      const panelRow = () => h_flex().id("panel-picker").h(28).px(8).gap(9).items_center().rounded(8)
-        .when(collapsed, el => el.relative().w(32).px(0).justify_center().tooltip("Panels"))
-        .text_color(open ? t.foreground : t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
-        .on_click(() => openOverlay({ mod: "panel-menu", kind: "popup", width: 236 }))
-        .child(svg("mods/workspace-chrome/panel-right.svg").size(14).text_color(open ? t.accent : t.muted))
-        .when(!collapsed, el => el.child(div().flex_1().child(PANELS[open] ?? "Panels")))
-        .when(!collapsed, el => el.child(svg("mods/workspace-chrome/chevron-down.svg").size(11).text_color(t.dim)));
       const row = (id, icon, label, dim, action) => h_flex().id(id).h(28).px(8).gap(9).items_center().rounded(8)
         .when(collapsed, el => el.relative().w(32).px(0).justify_center().tooltip(label))
         .text_color(dim ? t.dim : t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
@@ -97,7 +87,6 @@ export default class WorkspaceChrome extends View {
       const ready = div().size(6).rounded_full().bg(t.accent);
       return v_flex().size_full().bg(t.chrome).border_t(1).border_color(t.border).px(8).pt(4).pb(8).text_size(13)
         .when(collapsed, el => el.px(0).items_center())
-        .child(panelRow())
         .child(row("settings", "settings", "Settings", false, () => run("app.settings"))
           .when(Boolean(updates().app.ready), el => el.child(collapsed ? ready.absolute().top(5).right(6) : ready)))
         .child(row("machine", "plus", "Add machine", true, () => run("mod.open", { name: "machine-add" })));

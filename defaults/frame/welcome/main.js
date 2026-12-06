@@ -381,7 +381,7 @@ export default class Welcome extends View {
     if (shared("workspace.panels") === undefined || shared("workspace.panels") === null) setShared("workspace.panels", []);
     return v_flex()
       .gap(14)
-      .child(this.title(t, "Choose your panels", "Bubble comes with a couple of panels. Turn one on and it takes over the sidebar, tabs and all. Drag this window aside to see it. Later, Panels at the bottom of the sidebar opens and closes them."))
+      .child(this.title(t, "Choose your panels", "Bubble comes with a couple of panels. Turn one on and it takes over the sidebar, tabs and all. Drag this window aside to see it. Later, Panels at the bottom right of the window opens and closes them."))
       .children(PANELS.map((p) => this.panelCard(t, p)))
       .child(
         h_flex()
